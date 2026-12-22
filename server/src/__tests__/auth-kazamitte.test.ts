@@ -262,3 +262,26 @@ describe('kazamitte SSO wiring', () => {
     expect(data.refreshTokenExpiresAt).toBeNull();
   });
 });
+
+describe('session secret', () => {
+  const savedEnv = { ...process.env };
+
+  afterEach(() => {
+    process.env = { ...savedEnv };
+  });
+
+  it.each([undefined, ''])(
+    'refuses to start in production when it is %j',
+    async (secret) => {
+      await expect(
+        loadAuth({ NODE_ENV: 'production', BETTER_AUTH_SECRET: secret }),
+      ).rejects.toThrow('BETTER_AUTH_SECRET');
+    },
+  );
+
+  it('falls back in development', async () => {
+    await expect(
+      loadAuth({ NODE_ENV: 'development', BETTER_AUTH_SECRET: undefined }),
+    ).resolves.toBeDefined();
+  });
+});
