@@ -10,8 +10,14 @@ const vercelHost = process.env.VERCEL_BRANCH_URL ?? process.env.VERCEL_URL;
 const vercelURL = vercelHost ? `https://${vercelHost}` : undefined;
 const BETTER_AUTH_URL =
   process.env.BETTER_AUTH_URL ?? vercelURL ?? 'http://localhost:3001';
+
+// The fallback is public (this repo is), so a deployment that ran on it would
+// let anyone forge a session cookie. Refuse to start instead.
+if (!process.env.BETTER_AUTH_SECRET && process.env.NODE_ENV === 'production') {
+  throw new Error('BETTER_AUTH_SECRET must be set in production');
+}
 const BETTER_AUTH_SECRET =
-  process.env.BETTER_AUTH_SECRET ?? 'dev-secret-do-not-use-in-prod';
+  process.env.BETTER_AUTH_SECRET || 'dev-secret-do-not-use-in-prod';
 
 // kazamitte-auth is the shared SSO provider for kazamitte apps. Endpoints are
 // discovered from the issuer rather than hardcoded, so a provider-side path
